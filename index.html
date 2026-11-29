@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chimie Tle · NumWorks (v1)</title>
+<meta name="theme-color" content="#080c18">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:#05070f;color:#dfe8f5;font-family:-apple-system,system-ui,sans-serif;touch-action:manipulation}
+.calc{max-width:420px;margin:0 auto;padding:14px 14px 24px;min-height:100vh;background:linear-gradient(#e9edf2,#d5dbe3);border-radius:0}
+@media(min-width:460px){.calc{margin:20px auto;border-radius:34px;min-height:auto;box-shadow:0 20px 60px #0008}}
+.brand{display:flex;justify-content:space-between;align-items:center;color:#4a5260;font-size:12px;font-weight:700;letter-spacing:.12em;margin:2px 6px 8px}
+.brand b{color:#c5862a}
+.screen{background:#111;padding:8px;border-radius:12px}
+canvas{display:block;width:100%;aspect-ratio:320/240;image-rendering:pixelated;border-radius:4px;background:#080c18}
+.top{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;margin:16px 4px 12px;align-items:center}
+.side{display:grid;gap:10px}
+.dpad{position:relative;width:100%;aspect-ratio:1;max-width:150px;margin:0 auto}
+.dpad button{position:absolute;width:34%;height:34%;border-radius:10px}
+.u{left:33%;top:0}.d{left:33%;bottom:0}.l{left:0;top:33%}.r{right:0;top:33%}
+.dpad .ok{left:33%;top:33%;border-radius:50%;background:#fff;font-weight:800}
+button{border:0;border-radius:10px;background:#fbfcfd;color:#2a3140;font-size:16px;font-weight:600;padding:0;height:44px;box-shadow:0 2px 0 #9aa3b0;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 0 0 #9aa3b0;background:#e6ebf2}
+.dark{background:#3c4452;color:#fff;box-shadow:0 2px 0 #1d222b}
+.yel{background:#f2b33d;color:#2a1c00;box-shadow:0 2px 0 #a8761c}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:4px}
+.grid button{height:50px;font-size:19px}
+.exe{grid-row:span 2;height:auto!important;background:#c5862a;color:#fff;box-shadow:0 2px 0 #7d5214}
+.help{margin:14px 6px 0;font-size:12px;color:#5a6372;line-height:1.5}
+#msg{display:none;margin:10px 4px 0;padding:10px;border-radius:10px;background:#fff3cd;color:#5c4400;font-size:13px}
+</style></head><body>
+<div class="calc">
+  <div class="brand"><span>NUM<b>WORKS</b> · CHIMIE TLE</span><span>v1 web</span></div>
+  <div class="screen"><canvas id="c" width="320" height="240"></canvas></div>
+  <div class="top">
+    <div class="side"><button class="dark" data-k="5">Retour</button><button data-k="17">⌫</button></div>
+    <div class="dpad">
+      <button class="u" data-k="1">▲</button><button class="l" data-k="0">◀</button>
+      <button class="ok" data-k="4">OK</button>
+      <button class="r" data-k="3">▶</button><button class="d" data-k="2">▼</button>
+    </div>
+    <div class="side"><button class="yel" data-k="71">Effacer</button><button data-k="50">×10ˣ</button></div>
+  </div>
+  <div class="grid">
+    <button data-k="30">7</button><button data-k="31">8</button><button data-k="32">9</button><button data-k="17">DEL</button>
+    <button data-k="36">4</button><button data-k="37">5</button><button data-k="38">6</button><button data-k="46">−</button>
+    <button data-k="42">1</button><button data-k="43">2</button><button data-k="44">3</button><button class="exe" data-k="52">EXE</button>
+    <button data-k="48">0</button><button data-k="49">.</button><button data-k="50">EE</button>
+  </div>
+  <div id="msg"></div>
+  <div class="help">▲▼ choisir · OK / EXE valider · Retour revenir · laisser vide la valeur cherchée puis EXE.<br>Sur ordi : flèches, Entrée, Échap, chiffres, « . », « - », « e », Retour arrière.</div>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),img=cx.createImageData(320,240);
+const msg=t=>{const m=document.getElementById('msg');m.style.display='block';m.textContent=t};
+if(!self.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'){msg("Votre navigateur bloque l'émulateur. Essayez Safari ou Chrome à jour.")}
+else{
+const sab=new SharedArrayBuffer(64*4),q=new Int32Array(sab);
+const w=new Worker('worker.js');w.postMessage({sab});
+w.onmessage=e=>{if(e.data.fb){const p=e.data.fb,d=img.data;for(let i=0;i<p.length;i++){const c=p[i];d[i*4]=(c>>11)<<3|(c>>13);d[i*4+1]=((c>>5)&63)<<2|((c>>9)&3);d[i*4+2]=(c&31)<<3|((c>>2)&7);d[i*4+3]=255}cx.putImageData(img,0,0)}
+ if(e.data.exit){msg("App fermée. Rechargez la page pour relancer.")} if(e.data.err)msg("Erreur : "+e.data.err)};
+const send=k=>{const n=Atomics.load(q,0);if(n>=60)return;Atomics.store(q,n+1,k);Atomics.add(q,0,1);Atomics.notify(q,0)};
+document.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('pointerdown',ev=>{ev.preventDefault();send(+b.dataset.k);navigator.vibrate&&navigator.vibrate(8)}));
+const km={ArrowLeft:0,ArrowUp:1,ArrowDown:2,ArrowRight:3,Enter:52,Escape:5,Backspace:17,Delete:71,'.':49,',':49,'-':46,e:50,E:50,'0':48,'1':42,'2':43,'3':44,'4':36,'5':37,'6':38,'7':30,'8':31,'9':32,o:4,O:4};
+addEventListener('keydown',ev=>{if(ev.key in km){ev.preventDefault();send(km[ev.key])}});
+}
+</script></body></html>
